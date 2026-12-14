@@ -1,0 +1,17 @@
+ARG BASE_IMAGE=quay.io/marolive/custom-udi:3.2.0
+FROM ${BASE_IMAGE}
+
+USER 0
+RUN rpm -q java-25-openjdk-devel || (dnf install -y java-25-openjdk-devel && dnf clean all)
+
+ENV JAVA_HOME=/usr/lib/jvm/java-25-openjdk
+ENV JAVA_HOME_25=${JAVA_HOME} \
+    PATH=${JAVA_HOME}/bin:${PATH}
+
+COPY --chown=10001:0 scripts/.bashrc /home/tooling/.bashrc
+RUN install -m 0644 -o 10001 -g 0 /home/tooling/.bashrc /home/user/.bashrc
+
+LABEL org.opencontainers.image.title="Java 25 para Quarkus" \
+      org.opencontainers.image.version="1.0.0"
+
+USER 10001
